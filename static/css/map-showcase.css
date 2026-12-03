@@ -569,6 +569,11 @@
 /* ---------- inline map stage: expand in place, no reload ---------- */
 [data-map-stage] {
   position: relative;
+  scroll-margin-top: 88px;
+}
+
+#maps {
+  scroll-margin-top: 88px;
 }
 
 [data-map-stage].is-expanded {

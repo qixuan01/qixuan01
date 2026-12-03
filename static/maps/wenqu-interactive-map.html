@@ -649,6 +649,7 @@ if(panhint){
     mapwrapEl.addEventListener('scroll',hidePanHint,{once:true,passive:true});
     mapwrapEl.addEventListener('pointerdown',hidePanHint,{once:true});
   }
+  window.setTimeout(hidePanHint,7000);
 }
 window.addEventListener('message',function(ev){
   if(ev.origin!==location.origin) return;
