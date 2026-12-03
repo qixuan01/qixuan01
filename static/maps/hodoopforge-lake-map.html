@@ -56,6 +56,7 @@
   .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
     color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:16px}
   .iconbtn:hover{background:var(--hover)}
+  .panelbtn{display:none}
   .metabar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;
     margin:4px 0 14px}
   .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -104,6 +105,10 @@
   .hl{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent),0 0 22px rgba(94,160,255,.18)}
   .panel{position:sticky;top:76px;border:1px solid var(--line);background:var(--panel);border-radius:16px;
     padding:16px;min-height:260px;backdrop-filter:blur(10px)}
+  .panel .panel-close{display:none;position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;
+    align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;background:var(--panel2);
+    color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
+  .panel .panel-close:hover{background:var(--hover)}
   .panel .kicker{font-size:10.5px;letter-spacing:.13em;color:var(--accent);font-weight:700;margin-bottom:5px}
   .panel h3{margin:0 0 4px;font-size:18px}
   .panel .dsub{font-size:12px;color:var(--muted);margin-bottom:12px}
@@ -146,6 +151,26 @@
   .site-back:hover{background:var(--hover);text-decoration:none}
   body.embedded .prod-back,body.embedded .site-back{display:none}
   body.embedded .app{padding-bottom:24px}
+
+  /* Embedded on the marketing site: content first, detail as a slide-over. */
+  body.embedded{background:transparent}
+  body.embedded .brand{display:none}
+  body.embedded .topbar{padding:8px 0;gap:8px}
+  body.embedded .panelbtn{display:grid}
+  body.embedded .searchbox{max-width:none;margin:0}
+  body.embedded .metabar{margin:0 0 8px}
+  body.embedded .meta{display:none}
+  body.embedded .main{position:relative;grid-template-columns:1fr}
+  body.embedded .panel{
+    position:absolute;top:0;right:0;bottom:0;z-index:25;
+    width:min(380px,94vw);padding-top:52px;overflow:auto;
+    border-radius:16px 0 0 16px;
+    transform:translateX(103%);visibility:hidden;
+    box-shadow:-26px 0 70px rgba(0,0,0,.5);
+    transition:transform .28s ease, visibility .28s;
+  }
+  body.embedded .app.panel-open .panel{transform:none;visibility:visible}
+  body.embedded .panel .panel-close{display:inline-flex}
 </style>
 </head>
 <body>
@@ -165,6 +190,7 @@
       <input id="q" placeholder="搜索服务、端口、命令、文档…" autocomplete="off" aria-label="搜索服务、端口、命令、文档">
       <kbd>/</kbd>
     </div>
+    <button class="iconbtn panelbtn" id="panelbtn" type="button" title="详情与快速路径" aria-label="详情与快速路径" aria-expanded="false" aria-controls="panel">☰</button>
     <button class="iconbtn" id="theme" title="切换明暗主题">◐</button>
   </header>
 
@@ -182,6 +208,7 @@
   <main class="main">
     <div class="grid" id="grid"></div>
     <aside class="panel" id="panel">
+      <button class="panel-close" id="panelClose" type="button" aria-label="关闭详情面板">×</button>
       <div class="kicker">HODOOPFORGE</div>
       <h3 id="panelTitle">点击任意节点</h3>
       <div class="dsub" id="panelSub">查看状态、入口、指标、命令与文档。</div>
@@ -893,6 +920,16 @@
   var activeTour = null;
   var selected = null;
 
+  /* Embedded mode: the detail panel becomes a slide-over drawer so the grid keeps full width. */
+  var embedded=document.body.classList.contains("embedded");
+  var appEl=document.querySelector(".app");
+  var panelBtn=document.getElementById("panelbtn");
+  var panelClose=document.getElementById("panelClose");
+  function openPanel(){ if(!embedded) return; appEl.classList.add("panel-open"); if(panelBtn) panelBtn.setAttribute("aria-expanded","true"); }
+  function closePanel(){ appEl.classList.remove("panel-open"); if(panelBtn) panelBtn.setAttribute("aria-expanded","false"); }
+  if(panelBtn){ panelBtn.onclick=function(){ if(appEl.classList.contains("panel-open")) closePanel(); else openPanel(); }; }
+  if(panelClose){ panelClose.onclick=closePanel; }
+
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function findNode(id){
@@ -1043,10 +1080,12 @@
       }).join("")+'</div>';
     }
     panel.innerHTML=html;
+    if(panelClose){ panel.appendChild(panelClose); }
     panel.querySelectorAll("button[data-cmd]").forEach(function(b){
       b.onclick=function(){copyText(b.dataset.cmd,b);};
     });
-    if(window.innerWidth<=980){panel.scrollIntoView({behavior:"smooth",block:"start"});}
+    openPanel();
+    if(window.innerWidth<=980 && !embedded){panel.scrollIntoView({behavior:"smooth",block:"start"});}
   }
 
   function applyFilter(){
@@ -1097,7 +1136,13 @@
   document.getElementById("q").addEventListener("input",applyFilter);
   document.addEventListener("keydown",function(e){
     if(e.key==="/"&&document.activeElement!==document.getElementById("q")){e.preventDefault();document.getElementById("q").focus();}
-    if(e.key==="Escape"){clearTour();document.getElementById("q").value="";applyFilter();}
+    if(e.key==="Escape"){
+      var hadPanel=appEl.classList.contains("panel-open");
+      clearTour();closePanel();document.getElementById("q").value="";applyFilter();
+      if(embedded && !hadPanel && window.self!==window.top){
+        try{window.parent.postMessage({type:"qs-map:request-close"},location.origin);}catch(err){}
+      }
+    }
   });
 
   applyUI();renderSummary();renderFlow();renderFilters();renderTours();renderLayers();

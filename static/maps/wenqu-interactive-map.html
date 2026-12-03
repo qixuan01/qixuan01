@@ -45,6 +45,7 @@
   .searchmeta{position:absolute;right:46px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--faint);white-space:nowrap}
   .iconbtn{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:15px}
   .iconbtn:hover{background:var(--hover)}
+  .panelbtn{display:none}
   .statusbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);background:var(--panel2)}
   .chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--muted);white-space:nowrap}
   .chip b{color:var(--accent);font-weight:650}
@@ -64,7 +65,9 @@
   .app.focus .mapwrap{max-width:none}
   .mapwrap{flex:1;min-width:0;display:flex;align-items:flex-start;justify-content:center;padding:10px 8px 18px;overflow:auto}
   svg.map{width:100%;max-width:1700px;height:auto;display:block}
-  aside{width:390px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px 16px 34px}
+  aside{width:390px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px 16px 34px;position:relative}
+  aside .aside-close{display:none;position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);cursor:pointer;font-size:18px;line-height:1}
+  aside .aside-close:hover{background:var(--hover)}
   aside h2{font-size:11px;letter-spacing:.14em;color:var(--faint);margin:0 0 8px;font-weight:750}
   aside p.howto{font-size:12.5px;line-height:1.7;color:var(--muted);margin:0 0 14px}
   aside p.howto b{color:var(--ink)}
@@ -164,11 +167,51 @@
     background:var(--panel);border:1px solid var(--line2);color:var(--ink);
     font-size:12px;box-shadow:var(--shadow);text-decoration:none}
   .learning-back:hover{background:var(--hover);text-decoration:none}
-  body.embedded .learning-back{display:none}
-  body.embedded .statusbar .ext-link{display:none}
-  body.embedded .topbar{padding-top:8px;padding-bottom:8px}
-  body.embedded .app{min-height:0}
-  body.embedded .mapwrap{padding-bottom:26px}
+  .panhint{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:35;
+    align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(8,17,31,.88);
+    border:1px solid var(--line2);color:var(--muted);font-size:11.5px;pointer-events:none;
+    backdrop-filter:blur(8px);transition:opacity .35s ease}
+  .panhint.off{opacity:0}
+  @media (max-width:1024px){
+    body.embedded:not(.expanded) .panhint{display:inline-flex}
+  }
+
+  /* Embedded on the marketing site: let the map breathe. */
+  body.embedded{background:transparent}
+  body.embedded .learning-back,
+  body.embedded .topbar .brand,
+  body.embedded .statusbar,
+  body.embedded #focusbtn{display:none}
+  body.embedded .topbar{padding-top:8px;padding-bottom:8px;gap:8px;background:var(--bg);border-bottom-color:transparent}
+  body.embedded .app{height:100vh;height:100dvh;min-height:0}
+  body.embedded .searchbox{max-width:none;margin:0}
+  body.embedded .panelbtn{display:grid}
+  body.embedded .main{position:relative;flex:1;min-height:0}
+  body.embedded .toolbar{background:var(--bg);border-bottom-color:rgba(120,170,255,.12)}
+  body.embedded .mapwrap{padding:8px 8px 12px;overflow:hidden;align-items:stretch;justify-content:center}
+  body.embedded svg.map{width:100%;height:100%;max-width:none;max-height:100%}
+  body.embedded.expanded .mapwrap{overflow:auto;align-items:flex-start;justify-content:flex-start}
+  body.embedded.expanded svg.map{width:100%;height:auto;max-height:none}
+  @media (max-width:1100px){
+    body.embedded.expanded svg.map{width:1100px;min-width:1100px}
+  }
+  @media (max-width:1024px){
+    body.embedded:not(.expanded) .mapwrap{overflow:auto;align-items:flex-start;justify-content:flex-start}
+    body.embedded:not(.expanded) svg.map{width:1024px;min-width:1024px;height:auto;max-height:none}
+  }
+  @media (max-width:640px){
+    body.embedded.expanded svg.map{width:900px;min-width:900px}
+  }
+  body.embedded aside{
+    position:absolute;top:0;right:0;bottom:0;z-index:25;
+    width:min(390px,94vw);padding-top:52px;
+    transform:translateX(103%);visibility:hidden;
+    border-left:1px solid var(--line2);
+    box-shadow:-26px 0 70px rgba(0,0,0,.5);
+    transition:transform .28s ease, visibility .28s;
+  }
+  body.embedded .app.aside-open aside{transform:none;visibility:visible}
+  body.embedded aside .aside-close{display:inline-flex}
 </style>
 </head>
 <body data-doc-root="..">
@@ -188,6 +231,7 @@
       <span class="searchmeta" id="searchmeta" aria-live="polite"></span>
       <kbd>/</kbd>
     </div>
+    <button class="iconbtn panelbtn" id="panelbtn" type="button" title="详情与导览" aria-label="详情与导览" aria-expanded="false" aria-controls="detailPanel">☰</button>
     <button class="iconbtn" id="focusbtn" title="专注模式：隐藏右侧面板" aria-label="专注模式">⛶</button>
     <button class="iconbtn" id="themebtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
   </header>
@@ -209,7 +253,8 @@
     <div class="mapwrap">
       <svg class="map" id="map" viewBox="0 0 1560 1010" role="group" aria-label="问渠解决方案交互地图"></svg>
     </div>
-    <aside>
+    <aside id="detailPanel">
+      <button class="aside-close" id="asideClose" type="button" aria-label="关闭详情面板">×</button>
       <h2 id="readTitle">读图</h2>
       <p class="howto" id="howto">点节点看<b>它做什么、证据在哪、边界是什么</b>；鼠标悬停可预览，点击固定。<br>
       绿色=已上线，黄色=部分/边界，靛蓝=设计/待接，红色=缺口，灰色=外部依赖。数据流上的光点表示实时/批处理链路。</p>
@@ -225,6 +270,7 @@
   </div>
 </div>
 
+<div class="panhint" id="panhint">← 左右拖动查看完整地图 →</div>
 <div class="tourbar" id="tourbar">
   <span id="tourstep"></span>
   <button id="tprev" type="button">← 上一步</button>
@@ -585,6 +631,32 @@ var svg=document.getElementById('map');
 var nodeById={}, edgesRendered=[], selected=null, hits=[], activeGroup='all';
 NODES.forEach(function(n){nodeById[n.id]=n;});
 
+/* Embedded mode: the detail panel becomes a slide-over drawer so the map keeps full width. */
+var embedded=document.body.classList.contains('embedded');
+var appEl=document.querySelector('.app');
+var panelbtn=document.getElementById('panelbtn');
+var asideClose=document.getElementById('asideClose');
+function openPanel(){ if(!embedded) return; appEl.classList.add('aside-open'); if(panelbtn) panelbtn.setAttribute('aria-expanded','true'); }
+function closePanel(){ appEl.classList.remove('aside-open'); if(panelbtn) panelbtn.setAttribute('aria-expanded','false'); }
+if(panelbtn){ panelbtn.addEventListener('click',function(){ if(appEl.classList.contains('aside-open')) closePanel(); else openPanel(); }); }
+if(asideClose){ asideClose.addEventListener('click',closePanel); }
+var panhint=document.getElementById('panhint');
+if(panhint){
+  if(LANG==='en') panhint.textContent='← Drag horizontally to see the full map →';
+  var mapwrapEl=document.querySelector('.mapwrap');
+  var hidePanHint=function(){ panhint.classList.add('off'); };
+  if(mapwrapEl){
+    mapwrapEl.addEventListener('scroll',hidePanHint,{once:true,passive:true});
+    mapwrapEl.addEventListener('pointerdown',hidePanHint,{once:true});
+  }
+}
+window.addEventListener('message',function(ev){
+  if(ev.origin!==location.origin) return;
+  var d=ev.data||{};
+  if(d.type==='qs-map:expand'){document.body.classList.add('expanded');}
+  else if(d.type==='qs-map:collapse'){document.body.classList.remove('expanded');}
+});
+
 var defs=el('defs',{},svg);
 var mk=el('marker',{id:'ar',viewBox:'0 0 10 10',refX:8.5,refY:5,markerWidth:6.5,markerHeight:6.5,orient:'auto-start-reverse'},defs);
 el('path',{d:'M0,0 L10,5 L0,10 z',fill:'var(--line2)'},mk);
@@ -701,6 +773,7 @@ function resetDetail(){
     '<p>'+UI.startP1+'</p>'+
     '<p>'+UI.startP2+'</p>'+
     '<p style="font-size:12px;color:var(--faint)">'+UI.startP3+'</p>';
+  closePanel();
 }
 function preview(id){
   var n=nodeById[id]; if(!n) return;
@@ -721,6 +794,7 @@ function select(id, silent){
   selected=id;
   preview(id);
   if(!silent) location.hash=id;
+  openPanel();
 }
 function applyGroup(group){
   activeGroup=group;
@@ -754,14 +828,20 @@ function applySearch(q){
     if(q&&hit) hits.push(n.id);
   });
   searchmeta.textContent=q?hits.length+' 个结果':'';
-  if(q&&hits.length) preview(hits[0]);
+  if(q&&hits.length){preview(hits[0]);if(embedded)openPanel();}
   if(!q){resetHighlight();resetDetail();}
 }
 search.addEventListener('input',function(){applySearch(search.value);});
 search.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&hits.length){ev.preventDefault();select(hits[0]);} });
 document.addEventListener('keydown',function(ev){
   if(ev.key==='/'&&document.activeElement!==search){ev.preventDefault();search.focus();}
-  if(ev.key==='Escape'){search.value='';applySearch('');search.blur();stopTour();}
+  if(ev.key==='Escape'){
+    var hadPanel=appEl.classList.contains('aside-open');
+    search.value='';applySearch('');search.blur();stopTour();closePanel();
+    if(embedded && !hadPanel && window.self!==window.top){
+      try{window.parent.postMessage({type:'qs-map:request-close'},location.origin);}catch(err){}
+    }
+  }
 });
 
 /* ========================= 主题 ========================= */

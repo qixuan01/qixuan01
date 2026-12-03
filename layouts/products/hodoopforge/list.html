@@ -34,19 +34,26 @@
   </div>
 </section>
 
-<section class="qs-product-map" id="interactive-map">
-  <div class="qs-shell">
+<section class="qs-product-map" id="interactive-map" data-map-stage>
+  <div class="qs-shell qs-shell--wide">
     <div class="qs-map-toolbar">
       <div>
         <div class="qs-eyebrow" style="margin-bottom:8px;color:var(--qs-blue);background:rgba(94,160,255,.08);border-color:rgba(94,160,255,.24);">{{ if $isZH }}动态交互地图{{ else }}Live Interactive Map{{ end }}</div>
         <div style="color:var(--qs-muted);font-size:0.86rem;">{{ if $isZH }}点击服务节点查看状态、入口、指标、命令与文档；支持实时/查询/认证/值班四条高亮路径。{{ else }}Click a service node for status, endpoints, metrics, commands and docs; four highlight paths cover real-time, query, auth and on-call checks.{{ end }}</div>
       </div>
       <div class="qs-map-actions">
-        <a class="qs-btn qs-btn--ghost" href="{{ $mapFull }}" target="_blank" rel="noopener">{{ if $isZH }}全屏打开 ↗{{ else }}Open full screen ↗{{ end }}</a>
+        <button class="qs-btn qs-btn--blue qs-map-expand" type="button" data-map-expand aria-expanded="false" aria-controls="interactive-map-shell">
+          <span aria-hidden="true">⤢</span>{{ if $isZH }}展开地图{{ else }}Expand map{{ end }}
+        </button>
+        <button class="qs-btn qs-btn--ghost qs-map-close" type="button" data-map-close>
+          <span aria-hidden="true">✕</span>{{ if $isZH }}退出全屏{{ else }}Exit{{ end }}
+        </button>
+        <a class="qs-btn qs-btn--ghost" href="{{ $mapFull }}" target="_blank" rel="noopener">{{ if $isZH }}新窗口 ↗{{ else }}New window ↗{{ end }}</a>
         <a class="qs-btn qs-btn--ghost" href="{{ "docs/hodoopforge/" | relLangURL }}">{{ if $isZH }}技术文档 →{{ else }}Technical docs →{{ end }}</a>
       </div>
     </div>
-    <div class="qs-map-shell">
+    <div class="qs-map-shell" id="interactive-map-shell">
+      <div class="qs-map-loading" aria-hidden="true"><span></span><em>{{ if $isZH }}正在载入交互地图…{{ else }}Loading interactive map…{{ end }}</em></div>
       <iframe class="qs-map-frame" src="{{ $mapURL }}" title="{{ if $isZH }}HodoopForge 数据湖交互地图{{ else }}HodoopForge Data Lake interactive map{{ end }}" loading="lazy" allowfullscreen></iframe>
     </div>
     <div class="qs-map-hint">

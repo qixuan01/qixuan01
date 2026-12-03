@@ -30,6 +30,10 @@
   padding: 0 24px;
 }
 
+.qs-shell--wide {
+  max-width: 1640px;
+}
+
 .qs-section {
   position: relative;
   padding: 72px 0;
@@ -506,6 +510,172 @@
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
 }
 
+/* Borderless variant: the map blends into the page instead of sitting in a nested card. */
+.qs-map-shell--bare {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.qs-map-shell--bare::before {
+  display: none;
+}
+
+.qs-map-shell--bare .qs-map-loading {
+  background: transparent;
+}
+
+.qs-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background:
+    radial-gradient(600px 280px at 50% 42%, rgba(34, 211, 238, 0.12), transparent 66%),
+    linear-gradient(160deg, #08111f, #070d18);
+  color: var(--qs-faint);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  transition: opacity 0.45s ease, visibility 0.45s;
+}
+
+.qs-map-loading em {
+  font-style: normal;
+}
+
+.qs-map-loading span {
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(120, 170, 255, 0.22);
+  border-top-color: var(--qs-cyan);
+  border-radius: 50%;
+  animation: qs-map-spin 0.9s linear infinite;
+}
+
+.qs-map-shell.is-loaded .qs-map-loading {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes qs-map-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- inline map stage: expand in place, no reload ---------- */
+[data-map-stage] {
+  position: relative;
+}
+
+[data-map-stage].is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 14px clamp(12px, 2.4vw, 30px) 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(34, 211, 238, 0.13), transparent 62%),
+    rgba(4, 9, 17, 0.985);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: qs-map-stage-in 0.22s ease both;
+}
+
+@keyframes qs-map-stage-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-map-stage].is-expanded > .qs-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+[data-map-stage].is-expanded .qs-map-block-head,
+[data-map-stage].is-expanded .qs-map-toolbar {
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+[data-map-stage].is-expanded .qs-map-block-head p,
+[data-map-stage].is-expanded .qs-map-toolbar > div > div:last-child,
+[data-map-stage].is-expanded .qs-map-hint {
+  display: none;
+}
+
+[data-map-stage].is-expanded .qs-map-block-head h3 {
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.28rem);
+}
+
+[data-map-stage].is-expanded .qs-map-block-kicker {
+  margin-bottom: 2px;
+}
+
+[data-map-stage].is-expanded .qs-map-shell {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+[data-map-stage].is-expanded .qs-map-frame {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+[data-map-stage].is-expanded .qs-map-actions {
+  align-items: center;
+}
+
+[data-map-stage].is-expanded .qs-map-actions .qs-btn {
+  padding: 8px 14px;
+  font-size: 0.76rem;
+}
+
+.qs-map-close {
+  display: none;
+  border-color: rgba(226, 238, 252, 0.36) !important;
+}
+
+[data-map-stage].is-expanded [data-map-expand] {
+  display: none;
+}
+
+[data-map-stage].is-expanded .qs-map-close {
+  display: inline-flex;
+}
+
+body.qs-map-lock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-map-stage].is-expanded { animation: none; }
+  .qs-map-loading span { animation: none; }
+}
+
+
 .qs-map-shell::before {
   content: "";
   position: absolute;
@@ -519,7 +689,7 @@
 .qs-map-frame {
   display: block;
   width: 100%;
-  height: clamp(760px, 88vh, 1040px);
+  height: clamp(720px, 92vh, 1120px);
   border: 0;
   background: #08111f;
 }
@@ -787,7 +957,7 @@
 }
 
 .qs-product-map .qs-map-frame {
-  height: clamp(660px, 82vh, 980px);
+  height: clamp(640px, 92vh, 1080px);
 }
 
 .qs-product-content {

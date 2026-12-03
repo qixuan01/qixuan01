@@ -39,14 +39,13 @@
 
 <!-- ============================== INTERACTIVE MAPS ============================== -->
 <section class="qs-map-section" id="maps">
-  <div class="qs-shell">
+  <div class="qs-shell qs-shell--wide">
     <div class="qs-section-head">
-      <div class="qs-eyebrow">{{ if $isZH }}两张动态地图 · 主页主打{{ else }}Two Live Maps · Homepage Feature{{ end }}</div>
       <h2 class="qs-section-title">{{ if $isZH }}一屏看懂 <span class="qs-shine">平台全貌</span>{{ else }}See the <span class="qs-shine">Whole Platform</span> on One Screen{{ end }}</h2>
-      <p class="qs-section-sub">{{ if $isZH }}下面两张地图分别对应两个旗舰产品。点击节点查看它做什么、证据在哪、边界是什么；悬停预览、点击固定、支持搜索与角色导览。地图可直接缩放、切换深浅色与专注模式。{{ else }}The two maps below cover the two flagship products. Click any node to see what it does, where the evidence is and where the boundary lies. Hover to preview, click to pin, search and follow role-based tours. Zoom, theme switching and focus mode are built in.{{ end }}</p>
+      <p class="qs-section-sub">{{ if $isZH }}下面两张地图分别对应两个旗舰产品。点击节点查看它做什么、证据在哪、边界是什么；悬停预览、点击固定、支持搜索与角色导览。点「展开地图」即可在当前页全屏体验，无需跳转。{{ else }}The two maps below cover the two flagship products. Click any node to see what it does, where the evidence is and where the boundary lies. Hover to preview, click to pin, search and follow role-based tours. Hit “Expand map” to go full screen without leaving the page.{{ end }}</p>
     </div>
 
-    <div class="qs-map-block" id="map-wenqu">
+    <div class="qs-map-block" id="map-wenqu" data-map-stage>
       <div class="qs-map-block-head">
         <div>
           <div class="qs-map-block-kicker">{{ if $isZH }}旗舰一 · 教育数据智能闭环{{ else }}Flagship 1 · Education Data Intelligence{{ end }}</div>
@@ -54,11 +53,18 @@
           <p>{{ if $isZH }}38 个节点覆盖教学应用、DataOps、数据与模型底座、模型/安全/交付横向能力。{{ else }}38 nodes across teaching application, DataOps, data & model foundation, and model/security/delivery.{{ end }}</p>
         </div>
         <div class="qs-map-actions">
-          <a class="qs-btn qs-btn--ghost" href="{{ $wenquMapFull }}" target="_blank" rel="noopener">{{ if $isZH }}全屏打开 ↗{{ else }}Open full screen ↗{{ end }}</a>
+          <button class="qs-btn qs-btn--cyan qs-map-expand" type="button" data-map-expand aria-expanded="false" aria-controls="map-wenqu-shell">
+            <span aria-hidden="true">⤢</span>{{ if $isZH }}展开地图{{ else }}Expand map{{ end }}
+          </button>
+          <button class="qs-btn qs-btn--ghost qs-map-close" type="button" data-map-close>
+            <span aria-hidden="true">✕</span>{{ if $isZH }}退出全屏{{ else }}Exit{{ end }}
+          </button>
+          <a class="qs-btn qs-btn--ghost" href="{{ $wenquMapFull }}" target="_blank" rel="noopener">{{ if $isZH }}新窗口 ↗{{ else }}New window ↗{{ end }}</a>
           <a class="qs-btn qs-btn--ghost" href="{{ $wenquURL }}">{{ if $isZH }}产品详情 →{{ else }}Product details →{{ end }}</a>
         </div>
       </div>
-      <div class="qs-map-shell">
+      <div class="qs-map-shell qs-map-shell--bare" id="map-wenqu-shell">
+        <div class="qs-map-loading" aria-hidden="true"><span></span><em>{{ if $isZH }}正在载入交互地图…{{ else }}Loading interactive map…{{ end }}</em></div>
         <iframe
           class="qs-map-frame"
           src="{{ $wenquMap }}"
@@ -74,7 +80,7 @@
       </div>
     </div>
 
-    <div class="qs-map-block" id="map-lake">
+    <div class="qs-map-block" id="map-lake" data-map-stage>
       <div class="qs-map-block-head">
         <div>
           <div class="qs-map-block-kicker">{{ if $isZH }}旗舰二 · 容器级高可用数据湖{{ else }}Flagship 2 · Container-grade HA Data Lake{{ end }}</div>
@@ -82,11 +88,18 @@
           <p>{{ if $isZH }}22 个服务节点覆盖 Kafka、Flink、Iceberg、Kerberos、HDFS HA、监控与防呆守护。{{ else }}22 service nodes covering Kafka, Flink, Iceberg, Kerberos, HDFS HA, monitoring and the guard.{{ end }}</p>
         </div>
         <div class="qs-map-actions">
-          <a class="qs-btn qs-btn--ghost" href="{{ $lakeMapFull }}" target="_blank" rel="noopener">{{ if $isZH }}全屏打开 ↗{{ else }}Open full screen ↗{{ end }}</a>
+          <button class="qs-btn qs-btn--blue qs-map-expand" type="button" data-map-expand aria-expanded="false" aria-controls="map-lake-shell">
+            <span aria-hidden="true">⤢</span>{{ if $isZH }}展开地图{{ else }}Expand map{{ end }}
+          </button>
+          <button class="qs-btn qs-btn--ghost qs-map-close" type="button" data-map-close>
+            <span aria-hidden="true">✕</span>{{ if $isZH }}退出全屏{{ else }}Exit{{ end }}
+          </button>
+          <a class="qs-btn qs-btn--ghost" href="{{ $lakeMapFull }}" target="_blank" rel="noopener">{{ if $isZH }}新窗口 ↗{{ else }}New window ↗{{ end }}</a>
           <a class="qs-btn qs-btn--ghost" href="{{ $lakeURL }}">{{ if $isZH }}产品详情 →{{ else }}Product details →{{ end }}</a>
         </div>
       </div>
-      <div class="qs-map-shell">
+      <div class="qs-map-shell qs-map-shell--bare" id="map-lake-shell">
+        <div class="qs-map-loading" aria-hidden="true"><span></span><em>{{ if $isZH }}正在载入交互地图…{{ else }}Loading interactive map…{{ end }}</em></div>
         <iframe
           class="qs-map-frame"
           src="{{ $lakeMap }}"
