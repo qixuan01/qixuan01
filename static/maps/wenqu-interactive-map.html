@@ -27,6 +27,14 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
+  *{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.28);border:2px solid transparent;background-clip:content-box;border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(34,211,238,.5);background-clip:content-box}
+  ::-webkit-scrollbar-corner{background:transparent}
+  [data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(71,85,105,.28);background-clip:content-box}
+  [data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:rgba(14,116,144,.45);background-clip:content-box}
   body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
   button,[role="button"],input{min-height:2.25rem}
   a{color:var(--accent);text-decoration:none}
@@ -177,7 +185,7 @@
   }
 
   /* Embedded on the marketing site: let the map breathe. */
-  body.embedded{background:transparent}
+  body.embedded{background:transparent;overflow:hidden}
   body.embedded .learning-back,
   body.embedded .topbar .brand,
   body.embedded .statusbar,
@@ -212,6 +220,14 @@
   }
   body.embedded .app.aside-open aside{transform:none;visibility:visible}
   body.embedded aside .aside-close{display:inline-flex}
+
+  /* Embedded mode: no visible scrollbars; drag the map to pan instead. */
+  body.embedded .mapwrap,
+  body.embedded aside{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
+  body.embedded .mapwrap::-webkit-scrollbar,
+  body.embedded aside::-webkit-scrollbar{width:0;height:0;display:none}
+  body.embedded .mapwrap.can-pan{cursor:grab}
+  body.embedded .mapwrap.panning{cursor:grabbing;user-select:none}
 </style>
 </head>
 <body data-doc-root="..">
@@ -651,6 +667,49 @@ if(panhint){
   }
   window.setTimeout(hidePanHint,7000);
 }
+
+/* Embedded mode: drag anywhere on the map to pan (replaces visible scrollbars). */
+(function(){
+  var wrap=document.querySelector('.mapwrap');
+  if(!embedded||!wrap) return;
+  var down=false, moved=false, sx=0, sy=0, sl=0, st=0;
+  function syncPan(){
+    var can=wrap.scrollWidth>wrap.clientWidth+2||wrap.scrollHeight>wrap.clientHeight+2;
+    wrap.classList.toggle('can-pan',can);
+  }
+  syncPan();
+  window.addEventListener('resize',syncPan);
+  window.addEventListener('message',function(ev){
+    if(ev.origin===location.origin) window.setTimeout(syncPan,80);
+  });
+  if(window.ResizeObserver){ new ResizeObserver(syncPan).observe(wrap); }
+  window.addEventListener('load',syncPan);
+  window.setTimeout(syncPan,300);
+  wrap.addEventListener('pointerdown',function(ev){
+    if(ev.button!==0||ev.pointerType==='touch') return;
+    down=true; moved=false;
+    sx=ev.clientX; sy=ev.clientY; sl=wrap.scrollLeft; st=wrap.scrollTop;
+  });
+  window.addEventListener('pointermove',function(ev){
+    if(!down) return;
+    var dx=ev.clientX-sx, dy=ev.clientY-sy;
+    if(!moved){
+      if(Math.abs(dx)+Math.abs(dy)<4) return;
+      moved=true; wrap.classList.add('panning');
+    }
+    wrap.scrollLeft=sl-dx; wrap.scrollTop=st-dy;
+    if(ev.cancelable) ev.preventDefault();
+  });
+  function end(){ down=false; wrap.classList.remove('panning'); }
+  window.addEventListener('pointerup',end);
+  window.addEventListener('pointercancel',end);
+  wrap.addEventListener('click',function(ev){
+    if(!moved) return;
+    moved=false;
+    ev.preventDefault(); ev.stopPropagation();
+  },true);
+})();
+
 window.addEventListener('message',function(ev){
   if(ev.origin!==location.origin) return;
   var d=ev.data||{};

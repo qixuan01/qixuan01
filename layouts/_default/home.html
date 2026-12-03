@@ -12,6 +12,11 @@
   {{- $wenquMapFull = "maps/wenqu-interactive-map.html?lang=en" | relURL -}}
   {{- $lakeMapFull = "maps/hodoopforge-lake-map.html?lang=en" | relURL -}}
 {{- end -}}
+{{- $mapVer := now.Unix -}}
+{{- $wenquMap = printf "%s&v=%d" $wenquMap $mapVer -}}
+{{- $lakeMap = printf "%s&v=%d" $lakeMap $mapVer -}}
+{{- $wenquMapFull = printf "%s&v=%d" $wenquMapFull $mapVer -}}
+{{- $lakeMapFull = printf "%s&v=%d" $lakeMapFull $mapVer -}}
 
 <!-- ============================== HERO ============================== -->
 <section class="qs-hero">

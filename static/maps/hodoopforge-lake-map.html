@@ -26,6 +26,14 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
+  *{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.28);border:2px solid transparent;background-clip:content-box;border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(94,160,255,.55);background-clip:content-box}
+  ::-webkit-scrollbar-corner{background:transparent}
+  [data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(71,85,105,.28);background-clip:content-box}
+  [data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:rgba(31,111,235,.45);background-clip:content-box}
   body{
     background:
       radial-gradient(1100px 650px at 12% -10%, rgba(46,110,255,.20), transparent 60%),
@@ -171,6 +179,14 @@
   }
   body.embedded .app.panel-open .panel{transform:none;visibility:visible}
   body.embedded .panel .panel-close{display:inline-flex}
+
+  /* Embedded mode: no visible scrollbars; drag the flow strip to pan. */
+  body.embedded .chain,
+  body.embedded .panel{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
+  body.embedded .chain::-webkit-scrollbar,
+  body.embedded .panel::-webkit-scrollbar{width:0;height:0;display:none}
+  body.embedded .chain.can-pan{cursor:grab}
+  body.embedded .chain.panning{cursor:grabbing;user-select:none}
 </style>
 </head>
 <body>
@@ -929,6 +945,46 @@
   function closePanel(){ appEl.classList.remove("panel-open"); if(panelBtn) panelBtn.setAttribute("aria-expanded","false"); }
   if(panelBtn){ panelBtn.onclick=function(){ if(appEl.classList.contains("panel-open")) closePanel(); else openPanel(); }; }
   if(panelClose){ panelClose.onclick=closePanel; }
+
+  /* Embedded mode: drag the flow strip horizontally (replaces its scrollbar). */
+  (function(){
+    var strip=document.querySelector('.chain');
+    if(!embedded||!strip) return;
+    var down=false, moved=false, sx=0, sl=0;
+    function syncPan(){
+      strip.classList.toggle('can-pan',strip.scrollWidth>strip.clientWidth+2);
+    }
+    syncPan();
+    window.addEventListener('resize',syncPan);
+    window.addEventListener('message',function(ev){
+      if(ev.origin===location.origin) window.setTimeout(syncPan,80);
+    });
+    if(window.ResizeObserver){ new ResizeObserver(syncPan).observe(strip); }
+    window.addEventListener('load',syncPan);
+    window.setTimeout(syncPan,300);
+    strip.addEventListener('pointerdown',function(ev){
+      if(ev.button!==0||ev.pointerType==='touch') return;
+      down=true; moved=false; sx=ev.clientX; sl=strip.scrollLeft;
+    });
+    window.addEventListener('pointermove',function(ev){
+      if(!down) return;
+      var dx=ev.clientX-sx;
+      if(!moved){
+        if(Math.abs(dx)<4) return;
+        moved=true; strip.classList.add('panning');
+      }
+      strip.scrollLeft=sl-dx;
+      if(ev.cancelable) ev.preventDefault();
+    });
+    function end(){ down=false; strip.classList.remove('panning'); }
+    window.addEventListener('pointerup',end);
+    window.addEventListener('pointercancel',end);
+    strip.addEventListener('click',function(ev){
+      if(!moved) return;
+      moved=false;
+      ev.preventDefault(); ev.stopPropagation();
+    },true);
+  })();
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}

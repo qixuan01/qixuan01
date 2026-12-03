@@ -6,6 +6,9 @@
   {{- $mapURL = "maps/hodoopforge-lake-map.html?lang=en&embed=1" | relURL -}}
   {{- $mapFull = "maps/hodoopforge-lake-map.html?lang=en" | relURL -}}
 {{- end -}}
+{{- $mapVer := now.Unix -}}
+{{- $mapURL = printf "%s&v=%d" $mapURL $mapVer -}}
+{{- $mapFull = printf "%s&v=%d" $mapFull $mapVer -}}
 
 <section class="qs-product-hero qs-product-hero--lake">
   <div class="qs-shell">

@@ -6,6 +6,9 @@
   {{- $mapURL = "maps/wenqu-interactive-map.html?lang=en&embed=1" | relURL -}}
   {{- $mapFull = "maps/wenqu-interactive-map.html?lang=en" | relURL -}}
 {{- end -}}
+{{- $mapVer := now.Unix -}}
+{{- $mapURL = printf "%s&v=%d" $mapURL $mapVer -}}
+{{- $mapFull = printf "%s&v=%d" $mapFull $mapVer -}}
 
 <section class="qs-product-hero">
   <div class="qs-shell">
